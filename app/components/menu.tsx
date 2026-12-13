@@ -17,9 +17,9 @@ export default function Menu () {
                     <p className='text-[1.1rem] font-bold'>AI CV Analyzer</p> 
                 </div>
                 <div className='flex gap-1 text-lg font-semibold'>
-                    <Link href={'/'} className={'hover:bg-[rgba(255,255,255,0.5)] hover:text-black py-3 px-6' + (pathName === '/' ? ' bg-[rgba(255,255,255,0.5)] text-black ' : '')}>Analisys</Link>
-                    <Link href={'/job_vacancies'} className={'hover:bg-[rgba(255,255,255,0.5)] hover:text-black py-3 px-6'+ (pathName === '/job_vacancies' ? ' bg-[rgba(255,255,255,0.5)] text-black ' : '')}>Job vacancies</Link>
-                    <Link href={'/saved_contacts'} className={'hover:bg-[rgba(255,255,255,0.5)] hover:text-black py-3 px-6'+ (pathName === '/saved_contacts' ? ' bg-[rgba(255,255,255,0.5)] text-black ' : '')}>Saved contacts</Link>
+                    <Link href={'/analyzer'} className={'hover:bg-[rgba(255,255,255,0.5)] hover:text-black py-3 px-6' + (pathName === '/analyzer' ? ' bg-[rgba(255,255,255,0.5)] text-black ' : '')}>Analisys</Link>
+                    <Link href={'/analyzer/job_vacancies'} className={'hover:bg-[rgba(255,255,255,0.5)] hover:text-black py-3 px-6'+ (pathName === '/analyzer/job_vacancies' ? ' bg-[rgba(255,255,255,0.5)] text-black ' : '')}>Job vacancies</Link>
+                    <Link href={'/analyzer/saved_contacts'} className={'hover:bg-[rgba(255,255,255,0.5)] hover:text-black py-3 px-6'+ (pathName === '/analyzer/saved_contacts' ? ' bg-[rgba(255,255,255,0.5)] text-black ' : '')}>Saved contacts</Link>
                 </div>
             </div>
         </>
