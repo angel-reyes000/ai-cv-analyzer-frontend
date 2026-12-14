@@ -61,9 +61,12 @@ export default function Analyzer () {
               </div>               
             </div>
             <div className="bg-blue-900 w-[60%] p-5">
-              <div>
-                <p className="font-bold text-[1.5rem]">Angel Reyes</p>
-                <p>Full Stack Developer ~ 4 years experience</p>
+              <div className="flex justify-between items-center w-full">
+                <div>
+                  <p className="font-bold text-[1.5rem]">Angel Reyes</p>
+                  <p>Full Stack Developer ~ 4 years experience</p>
+                </div>
+                <p className="font-bold text-[1.2rem]">Compability: <span className="text-[1.8rem]">93%</span></p>
               </div>
               <div className="flex flex-col gap-3">
                 <p className="font-semibold text-[1.2rem]">State:</p>
