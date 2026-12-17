@@ -4,13 +4,16 @@ import Image from "next/image";
 import { LuFileUp } from "react-icons/lu";
 import { FiCheck, FiEye, FiTrash2 } from "react-icons/fi";
 import { useState, useEffect } from "react";
-import { JobVacancy, Candidate } from "../schemas"; 
+import { JobVacancy, Candidate, Status } from "../schemas"; 
+import { FaPlus, FaSave } from "react-icons/fa"; 
 
 export default function Analyzer () {
   const [jobVacancies, setJobVacancies] = useState<JobVacancy[]>();
   const [jobVacancyId, setJobVacancyId] = useState<number>();
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [candidate, setCandidate] = useState<Candidate>()
+  const [candidateId, setCandidateId] = useState<number>()
+  const [status, setStatus] = useState<Status[]>();
   const [files, setFiles] = useState<File[]>();
   const formData = new FormData();
 
@@ -72,6 +75,33 @@ export default function Analyzer () {
 
     getCandidates();
 
+    async function getStatus () {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_CONNECTION}/status/getStatus`, {
+          method: 'GET',
+          headers: {
+            'content-type': 'application/json',
+            authorization: `Bearer ${token}`,
+          }
+        })
+
+        const data = await response.json()
+
+        if (response.status != 200) {
+          console.log("Error in getStatus")
+          return
+        }
+
+        setStatus(data)
+        console.log("STATUS: ", data)
+
+      } catch (error) {
+        console.log("Error in getStatus: ", error)
+      }
+    }
+
+    getStatus();
+
   }, [])
 
   async function uploadDocuments () {
@@ -109,12 +139,47 @@ export default function Analyzer () {
     }
   }
 
+  async function updateCandidate () {
+
+    const token = localStorage.getItem('token')
+    console.log(candidate)
+
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_CONNECTION}/candidates/updateCandidate`, {
+        method: 'PUT',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          id: candidate?.id,
+          status: candidate?.status,
+          saved: candidate?.saved,
+          note: candidate?.note,
+        })
+      })
+
+      const data = await response.json();
+
+      if (response.status != 200) {
+        console.log("Error in updateCandidate")
+        return
+      }
+
+      console.log(data)
+      setCandidates(prev => prev.map(obj => obj.id === data.id ? {...obj, status: data.status, saved: data.saved} : obj))
+
+    } catch (error) {
+      console.log("Error in updateCandidate: ", error)
+    }
+  }
+
   return (
     <>
       <main className="flex flex-col px-5 gap-5">
         <section className="flex flex-col gap-10">
           <div className="">
-            <h1 className="font-bold text-3xl">CVs analysis vs your jobs vacancy.</h1>
+            <h1 onClick={() => console.log(files)} className="font-bold text-3xl">CVs analysis vs your jobs vacancy.</h1>
             <p className="text-[0.9rem] text-gray-300 font-semibold">Upload one or more CVs, choose the job vacancy and get a structured resume of each candidate.</p>
           </div>
           <div className="grid grid-cols-[1fr_1fr] place-items-center">
@@ -126,7 +191,7 @@ export default function Analyzer () {
             <div className="flex flex-col gap-4 p-5 bg-blue-900">
               <p className="text-xl font-semibold">Job vacancy</p>
               <label className="flex flex-col gap-1">
-                <select value={jobVacancyId} onChange={(e) => setJobVacancyId(Number(e.target.value))} className="py-1 px-5 w-fit border-1 rounded-sm cursor-pointer">
+                <select value={jobVacancyId} onChange={(e) => setJobVacancyId(Number(e.target.value))} className="py-1 px-5 w-fit border-1 rounded-sm cursor-pointer bg-blue-900">
                   <option>Whitout vacancy ~ Only resume</option>
                   {jobVacancies?.map(vacancy => (
                     <option value={vacancy.id} key={vacancy.id}>{vacancy.title}</option>
@@ -144,7 +209,12 @@ export default function Analyzer () {
             </div>
             <div className="flex col-span-2 py-5 text-[0.9rem] w-full max-w-full gap-2">
               {files?.map(file => (
-                <p className="[overflow-wrap:anywhere] bg-white w-[120px] h-[150px] p-2 border-3 border-red-800 text-black">{file.name}</p>
+                <>                  
+                  <div className="[overflow-wrap:anywhere] bg-white w-[120px] h-[150px] border-3 border-red-800 text-black relative">
+                    <button onClick={() => setFiles(prev => prev?.filter(doc => doc.name !== file.name))} className="absolute top-[-10] right-[-10] flex justify-center items-center bg-gray-900 text-white font-bold text-[1.1rem] rounded-2xl p-2 cursor-pointer active:scale-95"><FaPlus className="rotate-45" size={15} /></button>
+                    <p className="py-5 px-2">{file.name}</p>
+                  </div>
+                </>                
               ))}
             </div>            
           </div>
@@ -154,10 +224,16 @@ export default function Analyzer () {
           <div className="flex">
             <div className="flex flex-col w-[40%] px-2 gap-1">
               {candidates?.map(candidate => (
-                <div onClick={() => setCandidate(candidate)} className="flex flex-col bg-blue-900 p-5 rounded-md cursor-pointer hover:border-3 hover:border-gray-400 active:scale-99 gap-2">
-                  <div className="flex flex-col">
+                <div onClick={() => {
+                  setCandidate(candidate)
+                  setCandidateId(candidate.id)
+                }} className={"flex flex-col bg-blue-900 p-5 rounded-md cursor-pointer hover:border-3 hover:border-gray-200 active:scale-99 gap-2" + (candidate.id === candidateId ? ' border-3 border-gray-200 ' : '')}>
+                  <div className="flex justify-between">
+                    <div className="flex flex-col">
                       <p className="font-semibold">{candidate.name}</p>
                       <p className="text-gray-200">{candidate.role}</p>
+                    </div>
+                    <p>Compability: {candidate.compability}%</p>
                   </div>                
                   <div className="flex gap-1">
                     <p className="bg-blue-500 py-1 px-3 rounded-2xl text-[0.9rem] font-semibold">{candidate.status}</p>
@@ -166,24 +242,30 @@ export default function Analyzer () {
                 </div>
               ))}              
             </div>
-            <div className="bg-blue-900 w-[60%] p-5">
+            <div className="flex flex-col bg-blue-900 w-[60%] p-5 gap-2">
               <div className="flex justify-between items-center w-full">
                 <div>
-                  <p className="font-bold text-[1.5rem]">{candidate?.name ?? 'Candidate name'}</p>
+                  <p className="font-bold text-[1.5rem] whitespace-pre-wrap">{candidate?.name ?? 'Candidate name'} {candidate?.last_name ?? 'Candidate last name'}</p>
                   <p>{candidate?.role ?? 'Candidate role'} ~ {candidate?.time_experience ?? 'Time experience'} experience</p>
                 </div>
                 <p className="font-bold text-[1.2rem]">Compability: <span className="text-[1.8rem]">{candidate?.compability ?? '0'}%</span></p>
               </div>
+              <div className="flex flex-col gap-2">
+                <p className="font-semibold text-[1.2rem]">Your note about {candidate?.name}:</p>
+                <textarea value={candidate?.note ?? ''} onChange={(e) => setCandidate({...candidate!, note: e.target.value})} className="border-1 border-gray-300 p-2"></textarea>
+              </div>
               <div className="flex flex-col gap-3">
                 <p className="font-semibold text-[1.2rem]">State:</p>
                 <div className="flex flex-wrap gap-2">
-                  <select value={candidate?.status} className="border-1 p-1 w-[200px] rounded-sm cursor-pointer">
-                    <option>New</option>
-                    <option>Contacted</option>
+                  <select value={candidate?.status} onChange={(e) => setCandidate({...candidate!, status: e.target.value})} className="border-1 p-1 w-[200px] rounded-sm cursor-pointer bg-blue-900">
+                    {status?.map(s => (
+                      <option key={s.id} value={s.status}>{s.status[0].toUpperCase() + s.status.slice(1,)}</option>
+                    ))}
                   </select> 
-                  <button className="flex items-center bg-blue-400 py-2 px-4 font-semibold cursor-pointer active:scale-98 gap-2"><FiCheck size={20}/>Saved contact</button>
+                  <button onClick={() => setCandidate({...candidate!, saved: !candidate?.saved})} className={"py-2 px-4 font-semibold cursor-pointer active:scale-98" + (candidate?.saved ? ' bg-blue-400 ' : ' bg-red-600 ')}>{candidate?.saved ? <p className="flex items-center gap-2"><FiCheck size={20}/>Saved contact</p> : <p className="flex items-center gap-2"><FaSave size={20}/>Save contact</p>}</button>
                   <button className="flex items-center bg-blue-400 py-2 px-4 font-semibold cursor-pointer active:scale-98 gap-2"><FiEye size={20}/> View original CV</button>
                   <button className="flex items-center bg-blue-400 py-2 px-4 font-semibold cursor-pointer active:scale-98 gap-2"><FiTrash2 size={20}/>Delete data</button>
+                  <button onClick={() => updateCandidate()} className="flex items-center bg-green-600 py-2 px-4 font-semibold cursor-pointer active:scale-98 gap-2"><FaSave size={20}/>Save changes</button>
                 </div>  
                 <hr />
                 <div className="flex flex-col border-1 rounded-sm p-2 gap-2">
@@ -216,14 +298,12 @@ export default function Analyzer () {
                 <div className="grid grid-cols-[1fr_1fr] gap-3">
                   <div className="flex flex-col border-1 rounded-sm p-2 gap-1">
                     <p className="font-semibold text-[1.2rem]">Education</p>
-                    <div>
-                      <p className="font-semibold text-[1.1rem]">Ingenieria en Desarrollo de Software</p>
-                      <p>Tecmilenio ~ 2023 - 2027</p>
-                    </div>
-                    <div>
-                      <p className="font-semibold text-[1.1rem]">Ingenieria en Desarrollo de Software</p>
-                      <p>Tecmilenio ~ 2023 - 2027</p>
-                    </div>
+                    {candidate?.education.map(edu => (
+                      <div>
+                        <p className="font-semibold text-[1.1rem]">{edu.title}</p>
+                        <p>{edu.description}</p>
+                      </div>
+                    ))}
                   </div>
                   <div className="flex flex-col border-1 rounded-sm p-2 gap-1">
                     <p className="font-semibold text-[1.2rem]">Certifications</p>
@@ -235,14 +315,12 @@ export default function Analyzer () {
                   </div>
                   <div className="flex flex-col border-1 rounded-sm p-2 gap-1">
                     <p className="font-semibold text-[1.2rem]">Lenguages</p>
-                    <div className="flex justify-between">
-                      <p className="font-semibold text-[1.1rem]">Spanish</p>
-                      <p>Native</p>
-                    </div>
-                    <div className="flex justify-between">
-                      <p className="font-semibold text-[1.1rem]">English</p>
-                      <p>B2 - high middle</p>
-                    </div>
+                    {candidate?.languages.map(language => (
+                      <div className="flex justify-between">
+                        <p className="font-semibold text-[1.1rem]">{language.language}</p>
+                        <p>{language.level}</p>
+                      </div>
+                    ))}
                   </div>
                   <div className="flex flex-col border-1 rounded-sm p-2 gap-2">
                     <p className="font-semibold text-[1.2rem]">Specific kwnoledges</p>
@@ -261,18 +339,12 @@ export default function Analyzer () {
                   <div className="flex flex-col border-1 rounded-sm p-2 gap-1">
                     <p className="font-semibold text-[1.2rem]">Contact</p>
                     <div className="flex flex-col gap-1">
-                      <div>
-                        <p>Email</p>
-                        <p className="font-semibold">ar731684@gmail.com</p>        
-                      </div>
-                      <div>
-                        <p>Phone number</p>
-                        <p className="font-semibold">+52 8131013783</p>        
-                      </div> 
-                      <div>
-                        <p>Linkedin</p>
-                        <p className="font-semibold">https://link-linkedin.com</p>        
-                      </div>                                     
+                      {candidate?.contact.map(cont => (
+                        <div>
+                          <p>{cont.type_contact}</p>
+                          <p className="font-semibold">{cont.data_contact}</p>        
+                        </div> 
+                      ))}                                    
                     </div>
                   </div>
                 </div>

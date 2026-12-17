@@ -23,6 +23,7 @@ export interface JobVacancy {
 }
 
 export interface Candidate {
+	id: number
     name: string
     last_name: string
     status: string
@@ -31,16 +32,42 @@ export interface Candidate {
     compability: number
     job_vacancy_id: number
     saved: boolean
-	experience: Array<{
-		title: string
-        start_year: string,
-        end_year: string,
-        description: Array<string>
-	}>
+	experience: Array<Experience>
     technical_skills: Array<string>
     certifications: Array<string>
-    languages: Array<string>
     specific_knowledges: Array<string>
+	education: Array<Education>
+	languages: Array<Languages>
     location: string
+	contact: Array<Contact>
+	note: string
     user_id: number
+	updated_at: string
+}
+
+interface Experience {
+	title: string
+	start_year: string,
+	end_year: string,
+	description: Array<string>
+}
+
+interface Education {
+	title: string
+	description: string
+}
+
+interface Languages {
+	language: string
+	level: string
+}
+
+interface Contact {
+	type_contact: string
+    data_contact: string
+}
+
+export interface Status {
+	id: number
+	status: string
 }
