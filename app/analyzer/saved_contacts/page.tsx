@@ -1,4 +1,44 @@
+"use client"
+
+import { Candidate } from "@/app/schemas";
+import { useEffect, useState } from "react"
+
 export default function SavedContacts () {
+    const [savedCandidates, setSavedCandidates] = useState<Candidate[]>();
+
+    useEffect(() => {
+
+        const token = localStorage.getItem('token');
+
+        async function getSavedCandidates () {
+            try {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_CONNECTION}/candidates/getSavedCandidates`, {
+                    method: 'GET',
+                    headers: {
+                        'content-type': 'application/json',
+                        authorization: `Bearer ${token}`,
+                    }
+                })
+
+                const data = await response.json()
+
+                if (response.status != 200) {
+                    console.log("Error in getSavedCandidates")
+                    return
+                }
+
+                setSavedCandidates(data)
+                console.log("CANDIDATES: ", data)
+
+            } catch (error) {
+                console.log("Error in getSavedCandidates: ", error)
+            }
+        }
+
+        getSavedCandidates();
+
+    }, [])
+
     return (
         <>
             <div className='flex flex-col p-5 gap-5'>
