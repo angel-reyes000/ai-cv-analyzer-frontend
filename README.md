@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI CV Analyzer — Frontend
 
-## Getting Started
+Interfaz web en **Next.js (App Router)** para analizar CVs en PDF contra vacantes de empleo con IA, gestionar las vacantes y dar seguimiento a los candidatos guardados.
 
-First, run the development server:
+La API (FastAPI + PostgreSQL) vive en el repositorio hermano `ai-cv-analyzer-backend`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Stack
+
+- Next.js 16.5 (App Router, `cacheComponents`, Turbopack), React 19.3, TypeScript (strict)
+- Tailwind CSS 4 (vía `@tailwindcss/turbopack`)
+- `react-icons`
+- Sin librería de estado ni de fetching: `useState`/`useEffect` + `fetch`
+
+## Estructura
+
+```
+app/
+  layout.tsx                  # Layout raíz (fuentes Geist, globals.css)
+  page.tsx                    # Login (email → crear contraseña o iniciar sesión)
+  schemas.ts                  # Interfaces TS que reflejan las respuestas del backend
+  validations.ts              # Validaciones de formularios (reflejan las tablas SQL)
+  components/
+    menu.tsx                  # Navbar (id="navbar")
+    footer.tsx
+    modal.tsx                 # Modal que cubre la pantalla excepto el navbar
+  analyzer/
+    layout.tsx                # Menu + contenido + Footer
+    page.tsx                  # "Analysis": subir CVs, elegir vacante, ver/editar/borrar candidatos
+    job_vacancies/page.tsx    # "Job vacancies": listar, crear y editar vacantes (modal)
+    saved_contacts/page.tsx   # "Saved contacts": tabla de guardados + modal de detalle
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Variables de entorno (`.env`)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Uso |
+|---|---|
+| `NEXT_PUBLIC_BACKEND_CONNECTION` | URL base del backend, p. ej. `http://localhost:8000` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Puesta en marcha
 
-## Learn More
+```powershell
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Abre http://localhost:3000. El backend debe estar corriendo y su `FRONTEND_CONNECTION` debe apuntar a esta URL (CORS).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Otros scripts: `npm run build`, `npm run start`, `npm run lint`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Autenticación
 
-## Deploy on Vercel
+El login guarda el JWT en `localStorage` (`token`). Cada página lo lee y lo manda como `authorization: Bearer <token>` en las peticiones.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Secciones
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Analysis** (`/analyzer`): sube uno o más PDFs (se descartan archivos que no son PDF y repetidos), elige la vacante y lanza el análisis. Lista los candidatos; al seleccionar uno se ve su detalle, se puede cambiar estado/nota, guardarlo como contacto o borrarlo.
+- **Job vacancies** (`/analyzer/job_vacancies`): tarjetas de vacantes; crear o editar abre un modal con el formulario.
+- **Saved contacts** (`/analyzer/saved_contacts`): tabla de candidatos guardados; al hacer clic en una fila se abre un modal con todos sus datos en solo lectura, excepto **estado** y **nota**, que se pueden editar.

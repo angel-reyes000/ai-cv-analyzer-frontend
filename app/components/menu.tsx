@@ -11,7 +11,7 @@ export default function Menu () {
 
     return (
         <>
-            <div className='flex items-center justify-between bg-blue-900 px-5 py-2'>
+            <div id='navbar' className='flex items-center justify-between bg-blue-900 px-5 py-2'>
                 <div className='flex items-center gap-2'>
                     <Image src={logo} width={40} height={40} alt='logo' />
                     <p className='text-[1.1rem] font-bold'>AI CV Analyzer</p> 
