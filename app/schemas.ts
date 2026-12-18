@@ -71,3 +71,7 @@ export interface Status {
 	id: number
 	status: string
 }
+
+export interface SavedCandidate extends Candidate {
+	title: string | null // null when its job vacancy was deleted
+}

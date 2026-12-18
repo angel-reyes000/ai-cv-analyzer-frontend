@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { User } from './schemas'; 
 import { useRouter } from 'next/navigation';
+import { LIMITS, validateEmail, validatePassword } from './validations';
 
 export default function Home() {
   const [dataUser, setDataUser] = useState<User>({
@@ -110,6 +111,14 @@ export default function Home() {
 
   function actionLogIn (e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
+
+    // Validations based on the users table (email VARCHAR(50)) and password rules.
+    const validationError = validateEmail(dataUser.email) ?? (typeof dataUser.new_password === 'boolean' ? validatePassword(dataUser.password) : undefined)
+    if (validationError) {
+      setMessage(validationError)
+      setTimeout(() => setMessage(""), 3000);
+      return
+    }
     if (typeof dataUser.new_password === 'undefined') {
       getUser(e)
     } else if (dataUser.new_password === false) {
@@ -127,17 +136,17 @@ export default function Home() {
           <div className="flex flex-col gap-2">
             <label className="flex flex-col">
               <span className="font-semibold text-[0.9rem]">Email:</span>
-              <input value={dataUser.email} onChange={(e) => setDataUser({...dataUser, email: e.target.value})} disabled={disabledEmail} className={"border-2 border-gray-500 p-1" + (disabledEmail ? ' bg-gray-900 ' : '')}></input>
+              <input value={dataUser.email} onChange={(e) => setDataUser({...dataUser, email: e.target.value})} type="email" maxLength={LIMITS.users.email} required disabled={disabledEmail} className={"border-2 border-gray-500 p-1" + (disabledEmail ? ' bg-gray-900 ' : '')}></input>
             </label>
             {dataUser.new_password === true ? (
               <>
                 <label className="flex flex-col">
                   <span className="font-semibold text-[0.9rem]">New password:</span>
-                  <input value={dataUser.password} onChange={(e) => setDataUser({...dataUser, password: e.target.value})} className="border-2 border-gray-500 p-1"></input>
+                  <input value={dataUser.password} onChange={(e) => setDataUser({...dataUser, password: e.target.value})} minLength={LIMITS.users.passwordMin} maxLength={LIMITS.users.passwordMax} required className="border-2 border-gray-500 p-1"></input>
                 </label>
                 <label className="flex flex-col">
                   <span className="font-semibold text-[0.9rem]">Confirm password:</span>
-                  <input value={dataUser.confirm_password} onChange={(e) => setDataUser({...dataUser, confirm_password: e.target.value})} className="border-2 border-gray-500 p-1"></input>
+                  <input value={dataUser.confirm_password} onChange={(e) => setDataUser({...dataUser, confirm_password: e.target.value})} minLength={LIMITS.users.passwordMin} maxLength={LIMITS.users.passwordMax} required className="border-2 border-gray-500 p-1"></input>
                 </label>
               </>
             ) : null}
