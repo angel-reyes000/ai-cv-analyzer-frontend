@@ -3,7 +3,7 @@
 import { LuBookmark, LuBookmarkCheck, LuCircleAlert, LuEye, LuFileText, LuFileUp, LuInbox, LuLoaderCircle, LuSave, LuShieldCheck, LuSparkles, LuTrash2, LuUserSearch, LuX } from "react-icons/lu";
 import { useState, useEffect } from "react";
 import { JobVacancy, Candidate, Status } from "../schemas"; 
-import { apiErrorMessage, validateCandidateUpdate, validateCvFiles } from "../validations";
+import { apiErrorMessage, validateCandidateUpdate, validateCvFiles, validatePrivacyAccepted } from "../validations";
 import CandidateProfile, { MatchBar, MatchScore, SavedBadge, StatusBadge } from "../components/candidate_profile";
 import { useConfirm } from "../components/confirm";
 
@@ -22,6 +22,8 @@ export default function Analyzer () {
   const [status, setStatus] = useState<Status[]>();
   const [files, setFiles] = useState<File[]>();
   const [uploadMessages, setUploadMessages] = useState<string[]>([]);
+  const [privacyAccepted, setPrivacyAccepted] = useState<boolean>(false);
+  const [privacyError, setPrivacyError] = useState<string>();
   const [candidateMessage, setCandidateMessage] = useState<string>("");
   const [uploading, setUploading] = useState<boolean>(false);
   const [dragging, setDragging] = useState<boolean>(false);
@@ -117,11 +119,15 @@ export default function Analyzer () {
 
   async function uploadDocuments () {
 
+    const privacyValidation = validatePrivacyAccepted(privacyAccepted)
+    setPrivacyError(privacyValidation)
+
     if (!files?.length) {
       setUploadMessages(["Upload at least one PDF file."])
       return
     }
     setUploadMessages([])
+    if (privacyValidation) return
 
     const token = localStorage.getItem('token');
 
@@ -131,6 +137,7 @@ export default function Analyzer () {
     console.log(vacancy)
 
     formData.append("data", JSON.stringify(vacancy))
+    formData.append("privacy_accepted", String(privacyAccepted))
 
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_CONNECTION}/analyzer/uploadDocuments`, {
@@ -152,6 +159,7 @@ export default function Analyzer () {
       console.log(data)
       setCandidates(prev => [...prev, ...data])
       setFiles([]);
+      setPrivacyAccepted(false) // The confirmation is for these candidates, the next CVs need their own.
 
     } catch (error) {
       console.log("Error in uploadDocuments: ", error)
@@ -306,10 +314,16 @@ export default function Analyzer () {
               </select>
               <span className="text-xs text-muted-foreground">Choose the job vacancy.</span>
             </label>
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-background p-3.5 text-sm leading-relaxed transition-colors hover:border-slate-400">
-              <input type="checkbox" className="mt-0.5 size-5 shrink-0 cursor-pointer"></input>
-              <span className="flex gap-2"><LuShieldCheck aria-hidden size={18} className="mt-0.5 shrink-0 text-primary" />The candidates received the privacy notice and accept the processing of their data for this process.</span>
-            </label>
+            <div className="flex flex-col gap-1.5">
+              <label className={"flex cursor-pointer items-start gap-3 rounded-xl border bg-background p-3.5 text-sm leading-relaxed transition-colors " + (privacyError ? "border-destructive" : "border-border hover:border-slate-400")}>
+                <input checked={privacyAccepted} onChange={(e) => {
+                  setPrivacyAccepted(e.target.checked)
+                  setPrivacyError(undefined)
+                }} type="checkbox" required aria-invalid={privacyError ? true : undefined} aria-describedby="privacy-error" className="mt-0.5 size-5 shrink-0 cursor-pointer"></input>
+                <span className="flex gap-2"><LuShieldCheck aria-hidden size={18} className="mt-0.5 shrink-0 text-primary" />The candidates received the privacy notice and accept the processing of their data for this process.</span>
+              </label>
+              <p id="privacy-error" role="alert" className="flex items-center gap-1 text-xs font-medium text-destructive empty:hidden">{privacyError ? <><LuCircleAlert aria-hidden size={14} className="shrink-0" />{privacyError}</> : null}</p>
+            </div>
             <div className="mt-auto flex flex-col gap-3">
               <button
                 onClick={async () => {

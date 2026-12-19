@@ -94,6 +94,12 @@ export function validateCvFiles (newFiles: File[], currentFiles: File[]): { vali
 	return { valid, errors }
 }
 
+// The backend (uploadDocuments) rejects the CVs without this confirmation, with the same message.
+export function validatePrivacyAccepted (accepted: boolean): string | undefined {
+	if (!accepted) return 'Confirm that the candidates accepted the privacy notice.'
+	return undefined
+}
+
 // Turns a FastAPI error body ({detail: string | string[] | {msg}[]}) into a readable message.
 export function apiErrorMessage (data: unknown, fallback: string): string {
 	const detail = (data as { detail?: unknown } | null)?.detail
