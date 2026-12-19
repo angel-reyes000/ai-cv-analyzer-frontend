@@ -34,6 +34,14 @@
   --color-aurora-muted: #cbd5e1; /* secondary text on the aurora */
   --color-aurora-accent: #a5f3fc; /* small labels on the aurora */
 
+  /* Background of the login page (bg-login, login_background.tsx). */
+  --color-login-base: #15173e;
+  --color-login-navy: #09384a;
+  --color-login-blue: #1c3e90;
+  --color-login-indigo: #443fcb;
+  --color-login-violet: #5c2ca1;
+  --color-login-teal: #0c86a4;
+
   --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 0.3s ease-out both;
 
@@ -83,6 +91,17 @@
     radial-gradient(45% 55% at 94% 2% var(--in-oklab), var(--color-aurora-violet), transparent),
     radial-gradient(60% 60% at 96% 96% var(--in-oklab), var(--color-aurora-teal), transparent),
     radial-gradient(55% 55% at 0% 100% var(--in-oklab), var(--color-aurora-blue), transparent);
+}
+
+/* Glows of the login background, with a soft falloff (S-curve) so their edges do not show. */
+@utility bg-login {
+  background-color: var(--color-login-base);
+  background-image:
+    radial-gradient(43% 79% at 94% 93%, var(--color-login-teal), --alpha(var(--color-login-teal) / 84%) 25%, --alpha(var(--color-login-teal) / 50%) 50%, --alpha(var(--color-login-teal) / 16%) 75%, transparent),
+    radial-gradient(37% 86% at 87% 7%, var(--color-login-violet), --alpha(var(--color-login-violet) / 84%) 25%, --alpha(var(--color-login-violet) / 50%) 50%, --alpha(var(--color-login-violet) / 16%) 75%, transparent),
+    radial-gradient(49% 81% at 7% 12%, var(--color-login-indigo), --alpha(var(--color-login-indigo) / 84%) 25%, --alpha(var(--color-login-indigo) / 50%) 50%, --alpha(var(--color-login-indigo) / 16%) 75%, transparent),
+    radial-gradient(33% 65% at 13% 94%, var(--color-login-blue), --alpha(var(--color-login-blue) / 84%) 25%, --alpha(var(--color-login-blue) / 50%) 50%, --alpha(var(--color-login-blue) / 16%) 75%, transparent),
+    radial-gradient(57% 87% at 78% 80%, var(--color-login-navy), --alpha(var(--color-login-navy) / 84%) 25%, --alpha(var(--color-login-navy) / 50%) 50%, --alpha(var(--color-login-navy) / 16%) 75%, transparent);
 }
 
 /* Staggered entrance for list items; browsers without sibling-index() just skip the delay. */

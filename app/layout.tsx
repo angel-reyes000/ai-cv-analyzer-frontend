@@ -14,7 +14,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "AI CV Analyzer",
+  title: "CVision",
   description: "Analyze CVs against your job vacancies with AI.",
 };
 
