@@ -1,3 +1,91 @@
 @import "tailwindcss";
 
+/*
+  Design tokens (ui-ux-pro-max, "Resume / CV Builder" palette + Flat Design style).
+  Components use these as Tailwind classes: bg-primary, text-muted-foreground, border-border...
+*/
+@theme {
+  --color-primary: #1e3a5f;
+  --color-primary-hover: #16304f;
+  --color-secondary: #2563eb;
+  --color-secondary-hover: #1d4ed8;
+  --color-accent: #15803d; /* #16a34a darkened so white text keeps 4.5:1 */
+  --color-accent-hover: #166534;
+  --color-brand: #e0115f; /* logo dot */
+  --color-background: #f8fafc;
+  --color-foreground: #0f172a;
+  --color-card: #ffffff;
+  --color-muted: #e9eef5;
+  --color-muted-foreground: #475569;
+  --color-border: #cbd5e1;
+  --color-destructive: #dc2626;
+  --color-destructive-hover: #b91c1c;
+  --color-ring: #2563eb;
 
+  /*
+    Aurora background of the analyzer sections (bg-aurora, aurora_background.tsx).
+    The lightest stops stay dark enough for white and aurora-muted text (4.5:1 on every color).
+  */
+  --color-aurora-base: #171a45;
+  --color-aurora-indigo: #4338ca;
+  --color-aurora-violet: #5b21b6;
+  --color-aurora-blue: #1e3a8a;
+  --color-aurora-teal: #155e75;
+  --color-aurora-muted: #cbd5e1; /* secondary text on the aurora */
+  --color-aurora-accent: #a5f3fc; /* small labels on the aurora */
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.3s ease-out both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* next/font variables are set on <html> in app/layout.tsx */
+@theme inline {
+  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Registered so the match ring (candidate_profile.tsx) can animate its fill. */
+@property --score {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+/* Gradients mix in oklab where supported; older browsers ignore the empty value and use the default space. */
+:root {
+  --in-oklab: ;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
+}
+
+/* Blend of several tones (indigo, violet, blue and teal glows over deep navy). */
+@utility bg-aurora {
+  background-color: var(--color-aurora-base);
+  background-image:
+    radial-gradient(65% 60% at 8% 6% var(--in-oklab), var(--color-aurora-indigo), transparent),
+    radial-gradient(45% 55% at 94% 2% var(--in-oklab), var(--color-aurora-violet), transparent),
+    radial-gradient(60% 60% at 96% 96% var(--in-oklab), var(--color-aurora-teal), transparent),
+    radial-gradient(55% 55% at 0% 100% var(--in-oklab), var(--color-aurora-blue), transparent);
+}
+
+/* Staggered entrance for list items; browsers without sibling-index() just skip the delay. */
+@utility stagger-delay {
+  animation-delay: calc(min(sibling-index(), 12) * 45ms);
+}
