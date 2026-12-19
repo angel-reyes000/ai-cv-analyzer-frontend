@@ -1,7 +1,7 @@
 "use client"
 
 import Image from 'next/image';
-import logo from '@/public/logo_analyzer.png';
+import logo from '@/public/logo_cvision.png';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LuBookmark, LuBriefcaseBusiness, LuScanSearch } from 'react-icons/lu';
@@ -20,7 +20,7 @@ export default function Menu () {
             <div className='mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2.5 sm:px-6 lg:px-8'>
                 <Link href='/analyzer' className='flex items-center gap-2.5 rounded-xl py-1 pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'>
                     <Image src={logo} width={38} height={38} alt='' loading='eager' />
-                    <span className='font-heading text-[1.05rem] font-semibold tracking-tight text-primary'>AI CV <span className='text-brand'>Analyzer</span></span>
+                    <span className='font-heading text-[1.05rem] font-semibold tracking-tight text-primary'>CV<span className='text-brand'>ision</span></span>
                 </Link>
                 <nav aria-label='Primary' className='w-full sm:w-auto'>
                     <ul className='grid grid-cols-3 gap-1 rounded-2xl bg-muted/70 p-1 sm:flex sm:items-center'>

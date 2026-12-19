@@ -9,10 +9,9 @@ export default function Footer () {
                     Privacy
                 </p>
                 <p className="max-w-4xl text-sm leading-relaxed text-aurora-muted">
-                    Los datos de cada candidato se conservan 6 meses desde
-                    su análisis y después se eliminan solos. Puedes borrar los datos de un candidato en cualquier momento desde
+                    Puedes borrar los datos de un candidato en cualquier momento desde
                     su ficha, para atender solicitudes de acceso, rectificación, cancelación u oposición (derechos ARCO, LFPDPPP).
-                    La coincidencia solo usa habilidades, experiencia, educación e idiomas. Criba no considera foto, edad, género
+                    La coincidencia solo usa habilidades, experiencia, educación e idiomas. No se considera foto, edad, género
                     ni estado civil.
                 </p>
             </div>

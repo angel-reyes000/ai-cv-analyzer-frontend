@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import Image from 'next/image';
-import logo from '@/public/logo_analyzer.png';
+import logo from '@/public/logo_cvision.png';
+import LoginBackground from './components/login_background';
 import { User } from './schemas';
 import { useRouter } from 'next/navigation';
 import { LIMITS, validateEmail, validatePassword } from './validations';
@@ -153,14 +154,13 @@ export default function Home() {
 
   return (
     <>
-      <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-[url('@/public/fondo_login.png')] bg-cover bg-center bg-no-repeat px-4 py-10 sm:px-6">
+      <main className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-10 sm:px-6">
+        <LoginBackground />
         <div className="relative grid w-full max-w-5xl items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
           <section className="hidden text-white lg:block motion-safe:animate-fade-up">
             <div className="flex items-center gap-3">
-              <span className="grid size-14 place-items-center rounded-2xl bg-white shadow-lg shadow-black/20">
-                <Image src={logo} width={40} height={40} alt="" loading="eager" />
-              </span>
-              <p className="font-heading text-xl font-semibold tracking-tight">AI CV Analyzer</p>
+              <Image src={logo} width={56} height={56} alt="" loading="eager" className="rounded-2xl shadow-lg shadow-black/20" />
+              <p className="font-heading text-xl font-semibold tracking-tight">CVision</p>
             </div>
             <p className="mt-10 max-w-md font-heading text-4xl font-semibold leading-tight text-balance">Find the right candidate for every job vacancy.</p>
             <p className="mt-4 max-w-md text-lg leading-relaxed text-white/75">Upload CVs, compare them against your job vacancies with AI and keep track of the people you want to contact.</p>
@@ -176,9 +176,7 @@ export default function Home() {
 
           <form onSubmit={(e) => actionLogIn(e)} className="flex w-full max-w-md flex-col gap-6 justify-self-center rounded-3xl bg-white/95 p-6 text-foreground shadow-2xl shadow-black/30 ring-1 ring-white/40 backdrop-blur-xl sm:p-8 motion-safe:animate-fade-up">
             <div className="flex flex-col gap-4">
-              <span className="grid size-12 place-items-center rounded-2xl bg-muted lg:hidden">
-                <Image src={logo} width={34} height={34} alt="" loading="eager" />
-              </span>
+              <Image src={logo} width={48} height={48} alt="" loading="eager" className="lg:hidden" />
               <div>
                 <h1 className="font-heading text-2xl font-semibold tracking-tight">Log in</h1>
                 <p className="mt-1 text-sm text-muted-foreground">
