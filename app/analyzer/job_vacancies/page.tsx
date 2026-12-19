@@ -57,14 +57,14 @@ export default function JobVacancies () {
                 const data = await response.json()
 
                 if (response.status != 200) {
-                    console.log("Error in getJobVacancies")
+                    //console.log("Error in getJobVacancies")
                     return
                 }
 
                 setJobVacancies(data)
 
             } catch (error) {
-                console.log("Error in getJobVacancies: ", error)
+                //console.log("Error in getJobVacancies: ", error)
             }
         }
 
@@ -116,7 +116,7 @@ export default function JobVacancies () {
             const data = await response.json()
 
             if (response.status != 200) {
-                console.log(`Error in ${isEdit ? 'updateJobVacancy' : 'postJobVacancy'}`)
+                //console.log(`Error in ${isEdit ? 'updateJobVacancy' : 'postJobVacancy'}`)
                 setMessage(apiErrorMessage(data, 'Error to save job vacancy.'))
                 return
             }
@@ -125,7 +125,7 @@ export default function JobVacancies () {
             closeModal()
 
         } catch (error) {
-            console.log("Error in saveJobVacancy: ", error)
+            //console.log("Error in saveJobVacancy: ", error)
             setMessage('Error to save job vacancy.')
         }
     }
@@ -150,7 +150,7 @@ export default function JobVacancies () {
             const data = await response.json()
 
             if (response.status != 200) {
-                console.log("Error in deleteJobVacancy")
+                //console.log("Error in deleteJobVacancy")
                 setMessage(apiErrorMessage(data, 'Error to delete job vacancy.'))
                 return
             }
@@ -159,7 +159,7 @@ export default function JobVacancies () {
             closeModal()
 
         } catch (error) {
-            console.log("Error in deleteJobVacancy: ", error)
+            //console.log("Error in deleteJobVacancy: ", error)
             setMessage('Error to delete job vacancy.')
         }
     }

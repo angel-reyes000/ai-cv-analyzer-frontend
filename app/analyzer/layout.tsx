@@ -1,6 +1,7 @@
 import Menu from '../components/menu';
 import Footer from "../components/footer";
 import AuroraBackground from '../components/aurora_background';
+import SessionExpired from '../components/session_expired';
 
 export default function Layout ({ children }: LayoutProps<'/analyzer'>) {
     return (
@@ -10,6 +11,7 @@ export default function Layout ({ children }: LayoutProps<'/analyzer'>) {
                 Skip to content
             </a>
             <Menu />
+            <SessionExpired />
             <main id='main' className='mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8'>
                 {children}
             </main>
