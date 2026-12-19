@@ -92,7 +92,7 @@ export default function Home() {
 
       const data = await response.json()
 
-      //console.log(data)
+      window.location.reload();
 
       if (response.status != 200) {
         setMessage(apiErrorMessage(data, "Error to create the password."))
