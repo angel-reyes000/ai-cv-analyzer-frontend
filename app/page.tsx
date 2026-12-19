@@ -99,6 +99,8 @@ export default function Home() {
         return
       }
 
+      router.push("/analyzer")
+
     } catch (error) {
       //console.log("Error in postPassword: ", error)
       setMessage("Could not connect to the server.")
