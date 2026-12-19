@@ -55,8 +55,16 @@ export function validateEmail (email: string): string | undefined {
 }
 
 export function validatePassword (password: string | undefined): string | undefined {
-	if (!password || password.length < LIMITS.users.passwordMin) return `Password must have at least ${LIMITS.users.passwordMin} characters.`
+	if (!password?.trim()) return 'Password is required.'
+	// The backend removes the spaces at the start and end before checking the length.
+	if (password.trim().length < LIMITS.users.passwordMin) return `Password must have at least ${LIMITS.users.passwordMin} characters.`
 	if (new TextEncoder().encode(password).length > LIMITS.users.passwordMax) return `Password must have at most ${LIMITS.users.passwordMax} characters.`
+	return undefined
+}
+
+export function validateConfirmPassword (password: string | undefined, confirmPassword: string | undefined): string | undefined {
+	if (!confirmPassword) return 'Confirm your password.'
+	if (password !== confirmPassword) return 'Passwords do not match.'
 	return undefined
 }
 

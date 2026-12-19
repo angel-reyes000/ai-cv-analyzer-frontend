@@ -7,7 +7,7 @@ import logo from '@/public/logo_cvision.png';
 import LoginBackground from './components/login_background';
 import { User } from './schemas';
 import { useRouter } from 'next/navigation';
-import { LIMITS, validateEmail, validatePassword } from './validations';
+import { LIMITS, apiErrorMessage, validateConfirmPassword, validateEmail, validatePassword } from './validations';
 import { LuArrowRight, LuBookmarkCheck, LuCircleAlert, LuEye, LuEyeOff, LuFileSearch, LuSparkles } from 'react-icons/lu';
 
 const inputClass = 'h-12 w-full rounded-xl border border-border bg-white px-3.5 text-base text-foreground shadow-xs transition-[border-color,box-shadow] placeholder:text-slate-400 focus:border-secondary focus:outline-none focus:ring-4 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground'
@@ -35,7 +35,7 @@ export default function Home() {
     e.preventDefault()
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_CONNECTION}/users/getUser?email=${dataUser.email}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_CONNECTION}/users/getUser?email=${encodeURIComponent(dataUser.email)}`, {
         method: 'GET',
         headers: {
           'content-type': 'application/json'
@@ -46,6 +46,13 @@ export default function Home() {
 
       if (response.status != 200) {
         //console.log("Error in getUser")
+        setMessage(apiErrorMessage(data, "Error to check the email."))
+        return
+      }
+
+      // The backend answers 200 with null when the email is not registered.
+      if (!data) {
+        setMessage("This email is not registered.")
         return
       }
 
@@ -55,14 +62,19 @@ export default function Home() {
 
     } catch (error) {
       //console.log("Error in getUser: ", error)
+      setMessage("Could not connect to the server.")
+    } finally {
+      setTimeout(() => setMessage(""), 3000);
     }
   }
 
   async function postPassword (e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
 
-    if (dataUser.password !== dataUser.confirm_password) {
-      setMessage("Contraseñas no iguales.")
+    const confirmError = validateConfirmPassword(dataUser.password, dataUser.confirm_password)
+    if (confirmError) {
+      setMessage(confirmError)
+      setTimeout(() => setMessage(""), 3000);
       return
     }
 
@@ -82,8 +94,14 @@ export default function Home() {
 
       //console.log(data)
 
+      if (response.status != 200) {
+        setMessage(apiErrorMessage(data, "Error to create the password."))
+        return
+      }
+
     } catch (error) {
       //console.log("Error in postPassword: ", error)
+      setMessage("Could not connect to the server.")
     } finally {
       setTimeout(() => setMessage(""), 5000);
     }
@@ -117,6 +135,7 @@ export default function Home() {
 
     } catch (error) {
       //console.log("Error in postPassword: ", error)
+      setMessage("Could not connect to the server.")
     } finally {
       setTimeout(() => setMessage(""), 3000);
     }
