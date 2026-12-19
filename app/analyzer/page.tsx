@@ -47,7 +47,7 @@ export default function Analyzer () {
         const data = await response.json()
 
         if (response.status != 200) {
-          console.log("Error in getJobVacancies")
+          //console.log("Error in getJobVacancies")
           return
         }
 
@@ -55,7 +55,7 @@ export default function Analyzer () {
         setJobVacancies(data)
 
       } catch (error) {
-        console.log("Error in getJobVacancies: ", error)
+        //console.log("Error in getJobVacancies: ", error)
       }
     }
 
@@ -74,15 +74,15 @@ export default function Analyzer () {
         const data = await response.json()
 
         if (response.status != 200) {
-          console.log("Error in getCandidates")
+          //console.log("Error in getCandidates")
           return
         }
 
         setCandidates(data)
-        console.log("CANDIDATES: ", data)
+        //console.log("CANDIDATES: ", data)
 
       } catch (error) {
-        console.log("Error in getCandidates: ", error)
+        //console.log("Error in getCandidates: ", error)
       }
     }
 
@@ -101,15 +101,15 @@ export default function Analyzer () {
         const data = await response.json()
 
         if (response.status != 200) {
-          console.log("Error in getStatus")
+          //console.log("Error in getStatus")
           return
         }
 
         setStatus(data)
-        console.log("STATUS: ", data)
+        //console.log("STATUS: ", data)
 
       } catch (error) {
-        console.log("Error in getStatus: ", error)
+        //console.log("Error in getStatus: ", error)
       }
     }
 
@@ -134,7 +134,7 @@ export default function Analyzer () {
     files?.map(file => formData.append("files", file))
 
     const vacancy = jobVacancies?.filter(vacancy => vacancy.id === jobVacancyId ? vacancy : null)[0]
-    console.log(vacancy)
+    //console.log(vacancy)
 
     formData.append("data", JSON.stringify(vacancy))
     formData.append("privacy_accepted", String(privacyAccepted))
@@ -151,18 +151,18 @@ export default function Analyzer () {
       const data = await response.json()
 
       if (response.status != 200) {
-        console.log("Error in uploadDocuments")
+        //console.log("Error in uploadDocuments")
         setUploadMessages(Array.isArray(data?.detail) && data.detail.every((d: unknown) => typeof d === 'string') ? data.detail : [apiErrorMessage(data, "Error to process documents.")])
         return 
       }
 
-      console.log(data)
+      //console.log(data)
       setCandidates(prev => [...prev, ...data])
       setFiles([]);
       setPrivacyAccepted(false) // The confirmation is for these candidates, the next CVs need their own.
 
     } catch (error) {
-      console.log("Error in uploadDocuments: ", error)
+      //console.log("Error in uploadDocuments: ", error)
     }
   }
 
@@ -176,7 +176,7 @@ export default function Analyzer () {
     setCandidateMessage("")
 
     const token = localStorage.getItem('token')
-    console.log(candidate)
+    //console.log(candidate)
 
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_CONNECTION}/candidates/updateCandidate`, {
@@ -196,16 +196,16 @@ export default function Analyzer () {
       const data = await response.json();
 
       if (response.status != 200) {
-        console.log("Error in updateCandidate")
+        //console.log("Error in updateCandidate")
         setCandidateMessage(apiErrorMessage(data, "Error to update candidate."))
         return
       }
 
-      console.log(data)
+      //console.log(data)
       setCandidates(prev => prev.map(obj => obj.id === data.id ? {...obj, status: data.status, saved: data.saved} : obj))
 
     } catch (error) {
-      console.log("Error in updateCandidate: ", error)
+      //console.log("Error in updateCandidate: ", error)
     }
   }
 
@@ -232,7 +232,7 @@ export default function Analyzer () {
       const data = await response.json();
 
       if (response.status != 200) {
-        console.log("Error in deleteCandidate")
+        //console.log("Error in deleteCandidate")
         setCandidateMessage(apiErrorMessage(data, "Error to delete candidate."))
         return
       }
@@ -243,7 +243,7 @@ export default function Analyzer () {
       setCandidateMessage("")
 
     } catch (error) {
-      console.log("Error in deleteCandidate: ", error)
+      //console.log("Error in deleteCandidate: ", error)
     }
   }
 
@@ -258,7 +258,7 @@ export default function Analyzer () {
       <div className="flex flex-col gap-10">
         <header className="motion-safe:animate-fade-up">
           <p className="flex items-center gap-2 text-sm font-semibold text-aurora-accent"><LuSparkles aria-hidden size={16} />AI analysis</p>
-          <h1 onClick={() => console.log(files)} className="mt-2 font-heading text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">CV analysis against your job vacancies</h1>
+          <h1 /* onClick={() => console.log(files)} */ className="mt-2 font-heading text-3xl font-semibold tracking-tight text-balance text-white sm:text-4xl">CV analysis against your job vacancies</h1>
           <p className="mt-2 max-w-2xl text-aurora-muted">Upload one or more CVs, choose the job vacancy and get a structured summary of each candidate.</p>
         </header>
 

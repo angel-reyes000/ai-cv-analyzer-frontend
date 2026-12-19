@@ -45,16 +45,16 @@ export default function Home() {
       const data = await response.json();
 
       if (response.status != 200) {
-        console.log("Error in getUser")
+        //console.log("Error in getUser")
         return
       }
 
       setDataUser({...dataUser, new_password: data.new_password})
       setDisabledEmail(true)
-      console.log("Pass User: ", data)
+      //console.log("Pass User: ", data)
 
     } catch (error) {
-      console.log("Error in getUser: ", error)
+      //console.log("Error in getUser: ", error)
     }
   }
 
@@ -80,10 +80,10 @@ export default function Home() {
 
       const data = await response.json()
 
-      console.log(data)
+      //console.log(data)
 
     } catch (error) {
-      console.log("Error in postPassword: ", error)
+      //console.log("Error in postPassword: ", error)
     } finally {
       setTimeout(() => setMessage(""), 5000);
     }
@@ -116,7 +116,7 @@ export default function Home() {
       router.push("/analyzer")
 
     } catch (error) {
-      console.log("Error in postPassword: ", error)
+      //console.log("Error in postPassword: ", error)
     } finally {
       setTimeout(() => setMessage(""), 3000);
     }

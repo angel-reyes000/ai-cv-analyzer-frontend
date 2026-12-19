@@ -43,15 +43,15 @@ export default function SavedContacts () {
                 const data = await response.json()
 
                 if (response.status != 200) {
-                    console.log("Error in getSavedCandidates")
+                    //console.log("Error in getSavedCandidates")
                     return
                 }
 
                 setSavedCandidates(data)
-                console.log("CANDIDATES: ", data)
+                //console.log("CANDIDATES: ", data)
 
             } catch (error) {
-                console.log("Error in getSavedCandidates: ", error)
+                //console.log("Error in getSavedCandidates: ", error)
             }
         }
 
@@ -70,14 +70,14 @@ export default function SavedContacts () {
                 const data = await response.json()
 
                 if (response.status != 200) {
-                    console.log("Error in getStatus")
+                    //console.log("Error in getStatus")
                     return
                 }
 
                 setStatus(data)
 
             } catch (error) {
-                console.log("Error in getStatus: ", error)
+                //console.log("Error in getStatus: ", error)
             }
         }
 
@@ -118,7 +118,7 @@ export default function SavedContacts () {
             const data = await response.json();
 
             if (response.status != 200) {
-                console.log("Error in updateCandidate")
+                //console.log("Error in updateCandidate")
                 setMessage({ text: apiErrorMessage(data, 'Error to update candidate.'), error: true })
                 return
             }
@@ -128,7 +128,7 @@ export default function SavedContacts () {
             setMessage({ text: 'Changes saved.', error: false })
 
         } catch (error) {
-            console.log("Error in updateCandidate: ", error)
+            //console.log("Error in updateCandidate: ", error)
             setMessage({ text: 'Error to update candidate.', error: true })
         }
     }
@@ -161,7 +161,7 @@ export default function SavedContacts () {
             const data = await response.json();
 
             if (response.status != 200) {
-                console.log("Error in removeFromSaved")
+                //console.log("Error in removeFromSaved")
                 setMessage({ text: apiErrorMessage(data, 'Error to remove from saved contacts.'), error: true })
                 return
             }
@@ -170,7 +170,7 @@ export default function SavedContacts () {
             closeModal()
 
         } catch (error) {
-            console.log("Error in removeFromSaved: ", error)
+            //console.log("Error in removeFromSaved: ", error)
             setMessage({ text: 'Error to remove from saved contacts.', error: true })
         }
     }
@@ -195,7 +195,7 @@ export default function SavedContacts () {
             const data = await response.json();
 
             if (response.status != 200) {
-                console.log("Error in deleteCandidate")
+                //console.log("Error in deleteCandidate")
                 setMessage({ text: apiErrorMessage(data, 'Error to delete candidate.'), error: true })
                 return
             }
@@ -204,7 +204,7 @@ export default function SavedContacts () {
             closeModal()
 
         } catch (error) {
-            console.log("Error in deleteCandidate: ", error)
+            //console.log("Error in deleteCandidate: ", error)
             setMessage({ text: 'Error to delete candidate.', error: true })
         }
     }
