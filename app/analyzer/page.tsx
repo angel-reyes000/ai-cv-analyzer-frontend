@@ -247,6 +247,52 @@ export default function Analyzer () {
     }
   }
 
+  async function getCandidateCv () {
+
+    if (!candidate?.id) {
+      setCandidateMessage("Select a candidate first.")
+      return
+    }
+    setCandidateMessage("")
+
+    // Opened before the request: after it, the browser would block the new tab as a pop-up.
+    const tab = window.open('', '_blank')
+    if (!tab) {
+      setCandidateMessage("Allow pop-ups for this site to open the CV.")
+      return
+    }
+    tab.document.title = 'Original CV'
+    tab.document.body.textContent = 'Loading CV…'
+
+    const token = localStorage.getItem('token')
+
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_CONNECTION}/candidates/getCandidateCv/${candidate.id}`, {
+        method: 'GET',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${token}`,
+        }
+      })
+
+      if (response.status != 200) {
+        //console.log("Error in getCandidateCv")
+        const data = await response.json();
+        tab.close()
+        setCandidateMessage(apiErrorMessage(data, "Error to get the original CV."))
+        return
+      }
+
+      // The endpoint needs the token, so the tab shows the downloaded PDF. The URL is not revoked so the tab can be reloaded.
+      tab.location.replace(URL.createObjectURL(await response.blob()))
+
+    } catch (error) {
+      //console.log("Error in getCandidateCv: ", error)
+      tab.close()
+      setCandidateMessage("Error to get the original CV.")
+    }
+  }
+
   function addFiles (selected: File[]) {
     const { valid, errors } = validateCvFiles(selected, files ?? [])
     setFiles(prev => [...prev ?? [], ...valid])
@@ -291,7 +337,7 @@ export default function Analyzer () {
                         <span title={file.name} className="block truncate text-sm font-semibold">{file.name}</span>
                         <span className="block text-xs text-muted-foreground">{fileSize(file.size)} · PDF</span>
                       </span>
-                      <button onClick={() => setFiles(prev => prev?.filter(doc => doc.name !== file.name))} aria-label={`Remove ${file.name}`} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-red-50 hover:text-destructive focus-visible:outline-2 focus-visible:outline-ring active:scale-95"><LuX aria-hidden size={18} /></button>
+                      <button onClick={() => setFiles(prev => prev?.filter(doc => doc.name !== file.name))} disabled={uploading} aria-label={`Remove ${file.name}`} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors enabled:hover:bg-red-50 enabled:hover:text-destructive focus-visible:outline-2 focus-visible:outline-ring enabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"><LuX aria-hidden size={18} /></button>
                     </li>
                   ))}
                 </ul>
@@ -441,7 +487,7 @@ export default function Analyzer () {
                         <button onClick={() => setCandidate({...candidate!, saved: !candidate?.saved})} aria-pressed={candidate?.saved} className={"inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] " + (candidate?.saved ? "border-pink-200 bg-pink-50 text-pink-700 hover:bg-pink-100" : "border-border bg-card text-foreground hover:bg-muted")}>
                           {candidate?.saved ? <><LuBookmarkCheck aria-hidden size={18} />Saved contact</> : <><LuBookmark aria-hidden size={18} />Save contact</>}
                         </button>
-                        <button className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"><LuEye aria-hidden size={18} />View original CV</button>
+                        <button onClick={() => getCandidateCv()} className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"><LuEye aria-hidden size={18} />View original CV</button>
                         <div className="flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto">
                           <button onClick={() => deleteCandidate()} className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-200 bg-card px-4 text-sm font-semibold text-destructive transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destructive active:scale-[0.98] sm:flex-none"><LuTrash2 aria-hidden size={18} />Delete data</button>
                           <button onClick={() => updateCandidate()} className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-white shadow-md shadow-accent/20 transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] sm:flex-none"><LuSave aria-hidden size={18} />Save changes</button>
